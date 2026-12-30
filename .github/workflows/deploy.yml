@@ -42,15 +42,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-northeast-1
 
-      - name: Build Lambda
-        run: sam build
-
-      - name: Deploy Lambda
+      - name: Package
         run: |
-          sam deploy \
-            --stack-name my-lambda-stack \
-            --region ap-northeast-1 \
-            --resolve-s3 \
-            --capabilities CAPABILITY_IAM \
-            --no-confirm-changeset \
-            --no-fail-on-empty-changeset
+          cd src
+          zip -r ../function.zip . \
+            -x "__pycache__/*" "*.pyc"
+
+      - name: Deploy
+        run: |
+          aws lambda update-function-code \
+            --function-name GitToLambdaTest \
+            --zip-file fileb://function.zip
