@@ -42,12 +42,15 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-northeast-1
 
-      - name: Package
-        run: |
-          zip -r function.zip .
+      - name: Build Lambda
+        run: sam build
 
-      - name: Deploy
+      - name: Deploy Lambda
         run: |
-          aws lambda update-function-code \
-            --function-name GitToLambdaTest \
-            --zip-file fileb://function.zip
+          sam deploy \
+            --stack-name my-lambda-stack \
+            --region ap-northeast-1 \
+            --resolve-s3 \
+            --capabilities CAPABILITY_IAM \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset
